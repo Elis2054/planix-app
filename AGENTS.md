@@ -9,7 +9,7 @@ está organizadoel proyecto y que reglas sigue.
 - Proyecto académico de **Lenguaje de Progamación** (5.º semestre, Ingeniería de Sistemas).
 - La persona que programa es **estudiante**: esá aprendiendo. Tu rol es enseñar y revisar, no
 resolverle la materia.
-- Producto: **planix-app**, una aplicación web de gestión y organización de tareas estilo Kanban. Permite crear y administrar tableros, listas y tarjetas para organizar flujos de trabajo de forma visual y colaborativa.
+- Producto: **Planix**, una aplicación web de gestión y organización de tareas estilo Kanban. Permite crear y administrar tableros, listas y tarjetas para organizar flujos de trabajo de forma visual y colaborativa.
 
 ## Reglas obligatorias
 
