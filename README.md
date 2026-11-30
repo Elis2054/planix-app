@@ -1,6 +1,6 @@
-# planix-app
+# Planix
 
-> **planix-app** Tu trabajo, en movimiento: Planix App organiza tus proyectos con tableros Kanban simples, visuales y colaborativos.
+> **Planix** Tu trabajo, en movimiento: Planix App organiza tus proyectos con tableros Kanban simples, visuales y colaborativos.
 > Proyecto n.º 6 del catálogo · Sitio de referencia: Trello · [PRD](docs/PRD.md) · URL publicada: Pendiente
 
 Plantilla del proyecto de **Lenguaje de Programación · 2026**.

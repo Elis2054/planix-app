@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Detalle y edición de tarjeta en Planix." />
+    <title>Planix · Detalle de Tarjeta</title>
+    <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+    <header class="topbar">
+        <a href="./index.html" class="brand" aria-label="Inicio de Planix">
+            <span class="brand-logo" aria-hidden="true">P</span>
+            <span>Planix</span>
+        </a>
+        <nav class="nav-links" aria-label="Navegación principal">
+            <a href="./index.html" class="nav-link">Inicio</a>
+            <a href="./listado.html" class="nav-link">Tablero activo</a>
+            <a href="./detalle.html" class="nav-link active" aria-current="page">Detalle de tarjeta</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Detalle y configuración de tarjeta</h1>
+                <p class="page-subtitle">Edita la información, estado y subtareas de la tarjeta seleccionada.</p>
+            </div>
+            <a href="./listado.html" class="btn btn-secondary">← Volver al tablero</a>
+        </div>
+
+        <section class="detail-layout">
+            <!-- Columna izquierda: formulario principal -->
+            <form id="detail-form" class="panel">
+                <div class="form-group">
+                    <label for="detail-title" class="form-label">Título de la tarjeta</label>
+                    <input type="text" id="detail-title" class="input-control" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="detail-desc" class="form-label">Descripción detallada</label>
+                    <textarea id="detail-desc" class="textarea-control"
+                        placeholder="Añade criterios de aceptación, notas o enlaces..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <span class="form-label">Lista de verificación (Checklist)</span>
+                    <label class="checklist-item">
+                        <input type="checkbox" id="check-1" checked />
+                        <span>Definir estructura semántica en HTML5</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox" id="check-2" />
+                        <span>Verificar diseño responsivo a 375 px y 1280 px</span>
+                    </label>
+                    <label class="checklist-item">
+                        <input type="checkbox" id="check-3" />
+                        <span>Comprobar contraste y puntaje en Lighthouse</span>
+                    </label>
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                    <button type="button" id="btn-delete-card" class="btn btn-secondary">Eliminar tarjeta</button>
+                </div>
+                <p id="detail-feedback" class="page-subtitle" aria-live="polite"></p>
+            </form>
+
+            <!-- Columna derecha: metadatos y nodos vecinos -->
+            <aside class="panel" aria-label="Propiedades de la tarjeta">
+                <h2 class="column-title">Propiedades</h2>
+
+                <div class="form-group">
+                    <label for="detail-column" class="form-label">Columna actual</label>
+                    <select id="detail-column" class="input-control">
+                        <option value="todo">Por hacer</option>
+                        <option value="doing">En progreso</option>
+                        <option value="done">Hecho</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="detail-priority" class="form-label">Etiqueta de prioridad</label>
+                    <select id="detail-priority" class="input-control">
+                        <option value="alta">Alta</option>
+                        <option value="media">Media</option>
+                        <option value="baja">Baja</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="detail-date" class="form-label">Fecha límite</label>
+                    <input type="date" id="detail-date" class="input-control" />
+                </div>
+
+                <div class="form-group">
+                    <span class="form-label">Punteros en lista doblemente enlazada</span>
+                    <p class="page-subtitle" id="node-pointers">prev: null · next: null</p>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Planix · Vista de detalle de tarjeta</p>
+    </footer>
+
+    <script src="./main.js"></script>
+</body>
+
+</html>

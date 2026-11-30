@@ -1,19 +1,109 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recreación · Inicio</title>
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <header>
-      <!-- Tu marca, no la del sitio original -->
-    </header>
-    <main>
-      <!-- Pantalla 1 de 3 -->
-    </main>
-    <footer></footer>
-    <script src="./main.js"></script>
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Planix: gestión visual de proyectos y tableros Kanban." />
+  <title>Planix · Inicio y Espacios de Trabajo</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <a href="./index.html" class="brand" aria-label="Inicio de Planix">
+      <span class="brand-logo" aria-hidden="true">P</span>
+      <span>Planix</span>
+    </a>
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a href="./index.html" class="nav-link active" aria-current="page">Inicio</a>
+      <a href="./listado.html" class="nav-link">Tablero activo</a>
+      <a href="./detalle.html" class="nav-link">Detalle de tarjeta</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Espacios de trabajo de Planix</h1>
+        <p class="page-subtitle">Organiza tus sprints, proyectos académicos y tareas diarias en un solo lugar.</p>
+      </div>
+      <a href="./listado.html" class="btn btn-primary">+ Abrir tablero principal</a>
+    </div>
+
+    <!-- Resumen rápido de actividad -->
+    <section class="stats-bar" aria-label="Resumen de tareas">
+      <article class="stat-card">
+        <p class="stat-value" id="stat-total">0</p>
+        <p class="stat-label">Tarjetas totales</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-value" id="stat-todo">0</p>
+        <p class="stat-label">Por hacer</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-value" id="stat-doing">0</p>
+        <p class="stat-label">En progreso</p>
+      </article>
+      <article class="stat-card">
+        <p class="stat-value" id="stat-done">0</p>
+        <p class="stat-label">Completadas</p>
+      </article>
+    </section>
+
+    <!-- Listado de tableros del espacio de trabajo -->
+    <section aria-labelledby="heading-tableros">
+      <h2 id="heading-tableros" class="page-title" style="font-size: 18px; margin-bottom: 14px;">
+        Tus tableros recientes
+      </h2>
+      <div class="boards-grid">
+        <article class="board-card">
+          <div class="board-banner banner-indigo">
+            <h3>Desarrollo Web · Sprint 1</h3>
+          </div>
+          <div class="board-body">
+            <p class="page-subtitle">Arquitectura, ingeniería inversa y construcción de Planix.</p>
+            <div class="board-meta">
+              <span>3 columnas activas</span>
+              <a href="./listado.html" class="btn btn-primary btn-sm">Entrar</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="board-card">
+          <div class="board-banner banner-cyan">
+            <h3>Base de Datos y Redes</h3>
+          </div>
+          <div class="board-body">
+            <p class="page-subtitle">Diagramas entidad-relación, prácticas de laboratorio y entregas.</p>
+            <div class="board-meta">
+              <span>Espacio académico</span>
+              <a href="./listado.html" class="btn btn-secondary btn-sm">Ver tablero</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="board-card">
+          <div class="board-banner banner-emerald">
+            <h3>Planificación Personal</h3>
+          </div>
+          <div class="board-body">
+            <p class="page-subtitle">Metas semanales, lecturas técnicas y recordatorios rápidos.</p>
+            <div class="board-meta">
+              <span>Uso personal</span>
+              <a href="./listado.html" class="btn btn-secondary btn-sm">Ver tablero</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Planix · Recreación funcional para ingeniería de software (Sprint 1)</p>
+  </footer>
+
+  <script src="./main.js"></script>
+</body>
+
 </html>

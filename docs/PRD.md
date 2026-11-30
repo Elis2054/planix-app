@@ -1,4 +1,5 @@
-# PRD · <planix-app>
+# PRD · Planix (`planix-app`)
+
 
 > Documento de requisitos del producto (Product Requirements Document).
 > Complétalo en el Sprint 0 (historia H0.3) y pide la aprobación del profesor en un Issue.
@@ -14,7 +15,7 @@
 
 ## 1. Problema
 
-Las personas y equipos pequeños que organizan tareas o proyectos suelen perder visibilidad del estado real de sus pendientes cuando dependen de notas dispersas o listas planas sin etapas. Esto genera olvidos, cuellos de botella y dificultad para priorizar qué hacer primero. `planix-app` resuelve este problema ofreciendo tableros visuales estilo Kanban donde cada tarea avanza por columnas claras.
+Las personas y equipos pequeños que organizan tareas o proyectos suelen perder visibilidad del estado real de sus pendientes cuando dependen de notas dispersas o listas planas sin etapas. Esto genera olvidos, cuellos de botella y dificultad para priorizar qué hacer primero. `Planix` resuelve este problema ofreciendo tableros visuales estilo Kanban donde cada tarea avanza por columnas claras.
 
 ## 2. Usuarios
 
@@ -102,7 +103,34 @@ erDiagram
     text title
     text description
     int position
-  }
+  }```
+
+```sql
+CREATE TABLE boards (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(120) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE columns (
+  id SERIAL PRIMARY KEY,
+  board_id INT NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
+  title VARCHAR(80) NOT NULL,
+  position INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE cards (
+  id SERIAL PRIMARY KEY,
+  column_id INT NOT NULL REFERENCES columns(id) ON DELETE CASCADE,
+  prev_card_id INT NULL REFERENCES cards(id) ON DELETE SET NULL,
+  next_card_id INT NULL REFERENCES cards(id) ON DELETE SET NULL,
+  title VARCHAR(150) NOT NULL,
+  description TEXT,
+  priority VARCHAR(20) NOT NULL DEFAULT 'media',
+  position INT NOT NULL DEFAULT 0
+);
+```
+
 
 ## 9. Reto técnico distintivo
 

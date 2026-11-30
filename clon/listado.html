@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Tablero Kanban interactivo de Planix." />
+    <title>Planix · Tablero Kanban</title>
+    <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+    <header class="topbar">
+        <a href="./index.html" class="brand" aria-label="Inicio de Planix">
+            <span class="brand-logo" aria-hidden="true">P</span>
+            <span>Planix</span>
+        </a>
+        <nav class="nav-links" aria-label="Navegación principal">
+            <a href="./index.html" class="nav-link">Inicio</a>
+            <a href="./listado.html" class="nav-link active" aria-current="page">Tablero activo</a>
+            <a href="./detalle.html" class="nav-link">Detalle de tarjeta</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Desarrollo Web · Sprint 1</h1>
+                <p class="page-subtitle">Ordenamiento mediante lista doblemente enlazada (prev / next).</p>
+            </div>
+            <button type="button" id="btn-reset-demo" class="btn btn-secondary btn-sm">
+                Restaurar tarjetas de ejemplo
+            </button>
+        </div>
+
+        <!-- Barra de búsqueda y filtro con actualización en URL -->
+        <section class="toolbar" aria-label="Filtros del tablero">
+            <div class="filter-group">
+                <label for="search-input" class="form-label">Filtrar:</label>
+                <input type="search" id="search-input" class="input-control"
+                    placeholder="Buscar tarjeta por título..." />
+                <label for="priority-filter" class="form-label">Prioridad:</label>
+                <select id="priority-filter" class="input-control">
+                    <option value="todas">Todas las prioridades</option>
+                    <option value="alta">Alta</option>
+                    <option value="media">Media</option>
+                    <option value="baja">Baja</option>
+                </select>
+            </div>
+            <span id="filter-status" class="page-subtitle" aria-live="polite">Mostrando todas las tarjetas</span>
+        </section>
+
+        <!-- Lienzo Kanban de 3 columnas -->
+        <section class="kanban-board" aria-label="Columnas del tablero">
+            <!-- Columna 1 -->
+            <article class="kanban-column" data-column="todo">
+                <header class="column-header">
+                    <h2 class="column-title">Por hacer</h2>
+                    <span class="column-count" id="count-todo">0</span>
+                </header>
+                <ul class="card-list" id="list-todo" aria-label="Tarjetas en Por hacer"></ul>
+                <form class="add-card-form" data-target="todo">
+                    <input type="text" name="title" class="input-control" placeholder="Nueva tarea en Por hacer..."
+                        aria-label="Título de nueva tarea en Por hacer" required />
+                    <button type="submit" class="btn btn-primary btn-sm">+ Añadir tarjeta</button>
+                </form>
+            </article>
+
+            <!-- Columna 2 -->
+            <article class="kanban-column" data-column="doing">
+                <header class="column-header">
+                    <h2 class="column-title">En progreso</h2>
+                    <span class="column-count" id="count-doing">0</span>
+                </header>
+                <ul class="card-list" id="list-doing" aria-label="Tarjetas en En progreso"></ul>
+                <form class="add-card-form" data-target="doing">
+                    <input type="text" name="title" class="input-control" placeholder="Nueva tarea en En progreso..."
+                        aria-label="Título de nueva tarea en En progreso" required />
+                    <button type="submit" class="btn btn-primary btn-sm">+ Añadir tarjeta</button>
+                </form>
+            </article>
+
+            <!-- Columna 3 -->
+            <article class="kanban-column" data-column="done">
+                <header class="column-header">
+                    <h2 class="column-title">Hecho</h2>
+                    <span class="column-count" id="count-done">0</span>
+                </header>
+                <ul class="card-list" id="list-done" aria-label="Tarjetas en Hecho"></ul>
+                <form class="add-card-form" data-target="done">
+                    <input type="text" name="title" class="input-control" placeholder="Nueva tarea en Hecho..."
+                        aria-label="Título de nueva tarea en Hecho" required />
+                    <button type="submit" class="btn btn-primary btn-sm">+ Añadir tarjeta</button>
+                </form>
+            </article>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Planix · Tablero Kanban interactivo</p>
+    </footer>
+
+    <script src="./main.js"></script>
+</body>
+
+</html>
