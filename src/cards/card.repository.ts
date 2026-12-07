@@ -1,10 +1,10 @@
-// Repositorio: el ÚNICO lugar donde se escribe SQL para la entidad "tasks".
+// Repositorio: el ÚNICO lugar donde se escribe SQL para la entidad "cards".
 // Regla de seguridad (H10.4 y H11.3): toda consulta es parametrizada ($1, $2...).
 // Nunca concatenes texto del usuario dentro del SQL: eso abre la puerta a la inyección SQL.
 import type { Pool } from '../shared/db.ts';
-import type { Task, TaskInput } from './task.model.ts';
+import type { Card, CardInput } from './card.model.ts';
 
-type TaskRow = {
+type CardRow = {
   id: number;
   title: string;
   done: boolean;
@@ -13,40 +13,41 @@ type TaskRow = {
 
 const COLUMNS = 'id, title, done, created_at';
 
-function toTask(row: TaskRow): Task {
+function toCard(row: CardRow): Card {
   return { id: row.id, title: row.title, done: row.done, createdAt: row.created_at.toISOString() };
 }
 
-export function createTaskRepository(pool: Pool) {
+export function createCardRepository(pool: Pool) {
   return {
-    async list(): Promise<Task[]> {
-      const { rows } = await pool.query<TaskRow>(
+    async list(): Promise<Card[]> {
+      const { rows } = await pool.query<CardRow>(
         `SELECT ${COLUMNS} FROM tasks ORDER BY created_at DESC, id DESC LIMIT 500`,
+
       );
-      return rows.map(toTask);
+      return rows.map(toCard);
     },
 
-    async findById(id: number): Promise<Task | null> {
-      const { rows } = await pool.query<TaskRow>(`SELECT ${COLUMNS} FROM tasks WHERE id = $1`, [id]);
+    async findById(id: number): Promise<Card | null> {
+      const { rows } = await pool.query<CardRow>(`SELECT ${COLUMNS} FROM tasks WHERE id = $1`, [id]);
       const row = rows[0];
-      return row ? toTask(row) : null;
+      return row ? toCard(row) : null;
     },
 
-    async create(input: TaskInput): Promise<Task> {
-      const { rows } = await pool.query<TaskRow>(
+    async create(input: CardInput): Promise<Card> {
+      const { rows } = await pool.query<CardRow>(
         `INSERT INTO tasks (title, done) VALUES ($1, $2) RETURNING ${COLUMNS}`,
         [input.title, input.done],
       );
-      return toTask(rows[0]!);
+      return toCard(rows[0]!);
     },
 
-    async update(id: number, input: TaskInput): Promise<Task | null> {
-      const { rows } = await pool.query<TaskRow>(
+    async update(id: number, input: CardInput): Promise<Card | null> {
+      const { rows } = await pool.query<CardRow>(
         `UPDATE tasks SET title = $2, done = $3 WHERE id = $1 RETURNING ${COLUMNS}`,
         [id, input.title, input.done],
       );
       const row = rows[0];
-      return row ? toTask(row) : null;
+      return row ? toCard(row) : null;
     },
 
     async remove(id: number): Promise<boolean> {
@@ -55,5 +56,4 @@ export function createTaskRepository(pool: Pool) {
     },
   };
 }
-
-export type TaskRepository = ReturnType<typeof createTaskRepository>;
+export type CardRepository = ReturnType<typeof createCardRepository>;
