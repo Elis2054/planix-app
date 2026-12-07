@@ -15,7 +15,7 @@ const pool = createPool(process.env.TEST_DATABASE_URL!);
 const app = createApp({ pool });
 
 beforeEach(async () => {
-  await pool.query('TRUNCATE tasks RESTART IDENTITY');
+  await pool.query('TRUNCATE users, boards, lists, cards, labels, card_labels RESTART IDENTITY CASCADE');
 });
 
 afterAll(async () => {
