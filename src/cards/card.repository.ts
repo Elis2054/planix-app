@@ -21,20 +21,21 @@ export function createCardRepository(pool: Pool) {
   return {
     async list(): Promise<Card[]> {
       const { rows } = await pool.query<CardRow>(
-        `SELECT ${COLUMNS} FROM cards ORDER BY created_at DESC, id DESC LIMIT 500`,
+        `SELECT ${COLUMNS} FROM tasks ORDER BY created_at DESC, id DESC LIMIT 500`,
+
       );
       return rows.map(toCard);
     },
 
     async findById(id: number): Promise<Card | null> {
-      const { rows } = await pool.query<CardRow>(`SELECT ${COLUMNS} FROM cards WHERE id = $1`, [id]);
+      const { rows } = await pool.query<CardRow>(`SELECT ${COLUMNS} FROM tasks WHERE id = $1`, [id]);
       const row = rows[0];
       return row ? toCard(row) : null;
     },
 
     async create(input: CardInput): Promise<Card> {
       const { rows } = await pool.query<CardRow>(
-        `INSERT INTO cards (title, done) VALUES ($1, $2) RETURNING ${COLUMNS}`,
+        `INSERT INTO tasks (title, done) VALUES ($1, $2) RETURNING ${COLUMNS}`,
         [input.title, input.done],
       );
       return toCard(rows[0]!);
@@ -42,7 +43,7 @@ export function createCardRepository(pool: Pool) {
 
     async update(id: number, input: CardInput): Promise<Card | null> {
       const { rows } = await pool.query<CardRow>(
-        `UPDATE cards SET title = $2, done = $3 WHERE id = $1 RETURNING ${COLUMNS}`,
+        `UPDATE tasks SET title = $2, done = $3 WHERE id = $1 RETURNING ${COLUMNS}`,
         [id, input.title, input.done],
       );
       const row = rows[0];
@@ -50,7 +51,7 @@ export function createCardRepository(pool: Pool) {
     },
 
     async remove(id: number): Promise<boolean> {
-      const result = await pool.query('DELETE FROM cards WHERE id = $1', [id]);
+      const result = await pool.query('DELETE FROM tasks WHERE id = $1', [id]);
       return (result.rowCount ?? 0) > 0;
     },
   };
