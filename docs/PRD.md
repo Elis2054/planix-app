@@ -47,7 +47,7 @@ Cada funcionalidad del alcance será una carpeta en `src/`. Nómbralas en inglé
 | Columnas o listas de estado | `src/lists` |
 | Tarjetas o tareas | `src/cards` |
 | Etiquetas y filtros | `src/labels` |
-| Historial de actividad | `src/activities` |
+| Historial de actividad | `src/users` |
 
 ## 5. Fuera de alcance
 
@@ -76,58 +76,108 @@ Lo que NO vas a construir.
 
 ## 8. Modelo de datos
 
-Diagrama entidad-relación y tablas PostgreSQL con tipos, claves y restricciones.
-
+Diagrama entidad-relación y tablas PostgreSQL con tipos, claves y restricciones (mínimo 5 tablas y relación muchos a muchos N:M entre tarjetas y etiquetas).
 
 ```mermaid
 erDiagram
-  BOARD ||--o{ COLUMN : contiene
-  COLUMN ||--o{ CARD : agrupa
-  CARD ||--o| CARD : enlaza_siguiente
-  BOARD {
-    int id PK
-    text title
-    timestamptz created_at
-  }
-  COLUMN {
-    int id PK
-    int board_id FK
-    text title
-    int position
-  }
-  CARD {
-    int id PK
-    int column_id FK
-    int prev_card_id FK
-    int next_card_id FK
-    text title
-    text description
-    int position
-  }```
+    USERS ||--o{ BOARDS : "posee"
+    BOARDS ||--o{ LISTS : "contiene"
+    LISTS ||--o{ CARDS : "agrupa"
+    CARDS ||--o| CARDS : "enlaza_siguiente"
+    CARDS ||--o{ CARD_LABELS : "tiene"
+    LABELS ||--o{ CARD_LABELS : "clasifica"
+
+    USERS {
+        int id PK
+        varchar name "NOT NULL"
+        varchar email UK "NOT NULL, UNIQUE"
+        timestamptz created_at "NOT NULL, DEFAULT NOW()"
+    }
+
+    BOARDS {
+        int id PK
+        int owner_id FK "NOT NULL -> users(id)"
+        varchar title "NOT NULL"
+        timestamptz created_at "NOT NULL, DEFAULT NOW()"
+    }
+
+    LISTS {
+        int id PK
+        int board_id FK "NOT NULL -> boards(id)"
+        varchar title "NOT NULL"
+        int position "NOT NULL, CHECK (position >= 0)"
+    }
+
+    CARDS {
+        int id PK
+        int list_id FK "NOT NULL -> lists(id)"
+        int prev_card_id FK "NULL -> cards(id)"
+        int next_card_id FK "NULL -> cards(id)"
+        varchar title "NOT NULL"
+        text description "NULL"
+        varchar priority "NOT NULL, CHECK (alta, media, baja)"
+        int position "NOT NULL, CHECK (position >= 0)"
+        boolean done "NOT NULL, DEFAULT false"
+        timestamptz created_at "NOT NULL, DEFAULT NOW()"
+    }
+
+    LABELS {
+        int id PK
+        varchar name "NOT NULL, UNIQUE"
+        varchar color "NOT NULL, CHECK (#RRGGBB)"
+    }
+
+    CARD_LABELS {
+        int card_id PK, FK "NOT NULL -> cards(id)"
+        int label_id PK, FK "NOT NULL -> labels(id)"
+    }
+```
 
 ```sql
+CREATE TABLE users (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE boards (
   id SERIAL PRIMARY KEY,
+  owner_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   title VARCHAR(120) NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE columns (
+CREATE TABLE lists (
   id SERIAL PRIMARY KEY,
   board_id INT NOT NULL REFERENCES boards(id) ON DELETE CASCADE,
   title VARCHAR(80) NOT NULL,
-  position INT NOT NULL DEFAULT 0
+  position INT NOT NULL DEFAULT 0 CHECK (position >= 0)
 );
 
 CREATE TABLE cards (
   id SERIAL PRIMARY KEY,
-  column_id INT NOT NULL REFERENCES columns(id) ON DELETE CASCADE,
+  list_id INT NOT NULL REFERENCES lists(id) ON DELETE CASCADE,
   prev_card_id INT NULL REFERENCES cards(id) ON DELETE SET NULL,
   next_card_id INT NULL REFERENCES cards(id) ON DELETE SET NULL,
   title VARCHAR(150) NOT NULL,
   description TEXT,
-  priority VARCHAR(20) NOT NULL DEFAULT 'media',
-  position INT NOT NULL DEFAULT 0
+  priority VARCHAR(20) NOT NULL DEFAULT 'media' CHECK (priority IN ('alta', 'media', 'baja')),
+  position INT NOT NULL DEFAULT 0 CHECK (position >= 0),
+  done BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE labels (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(50) NOT NULL UNIQUE,
+  color VARCHAR(7) NOT NULL DEFAULT '#3B82F6' CHECK (color ~ '^#[0-9A-Fa-f]{6}\$')
+);
+
+CREATE TABLE card_labels (
+  card_id INT NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+  label_id INT NOT NULL REFERENCES labels(id) ON DELETE CASCADE,
+  PRIMARY KEY (card_id, label_id)
 );
 ```
 
