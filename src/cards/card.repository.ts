@@ -1,20 +1,30 @@
-// Repositorio: el ÚNICO lugar donde se escribe SQL para la entidad "cards".
-// Regla de seguridad (H10.4 y H11.3): toda consulta es parametrizada ($1, $2...).
-// Nunca concatenes texto del usuario dentro del SQL: eso abre la puerta a la inyección SQL.
 import type { Pool } from '../shared/db.ts';
-import type { Card, CardInput } from './card.model.ts';
+import type { Card, CardInput, CardPriority } from './card.model.ts';
 
 type CardRow = {
   id: number;
+  list_id: number;
   title: string;
+  description: string | null;
+  priority: CardPriority;
+  position: number;
   done: boolean;
   created_at: Date;
 };
 
-const COLUMNS = 'id, title, done, created_at';
+const COLUMNS = 'id, list_id, title, description, priority, position, done, created_at';
 
 function toCard(row: CardRow): Card {
-  return { id: row.id, title: row.title, done: row.done, createdAt: row.created_at.toISOString() };
+  return {
+    id: row.id,
+    listId: row.list_id,
+    title: row.title,
+    description: row.description,
+    priority: row.priority,
+    position: row.position,
+    done: row.done,
+    createdAt: row.created_at.toISOString(),
+  };
 }
 
 async function ensureDefaultListId(pool: Pool): Promise<number> {
@@ -42,7 +52,7 @@ export function createCardRepository(pool: Pool) {
   return {
     async list(): Promise<Card[]> {
       const { rows } = await pool.query<CardRow>(
-        `SELECT ${COLUMNS} FROM cards ORDER BY created_at DESC, id DESC LIMIT 500`,
+        `SELECT ${COLUMNS} FROM cards ORDER BY position ASC, created_at DESC, id DESC LIMIT 500`,
       );
       return rows.map(toCard);
     },
@@ -54,18 +64,22 @@ export function createCardRepository(pool: Pool) {
     },
 
     async create(input: CardInput): Promise<Card> {
-      const listId = await ensureDefaultListId(pool);
+      const listId = input.listId ?? (await ensureDefaultListId(pool));
       const { rows } = await pool.query<CardRow>(
-        `INSERT INTO cards (list_id, title, done) VALUES ($1, $2, $3) RETURNING ${COLUMNS}`,
-        [listId, input.title, input.done],
+        `INSERT INTO cards (list_id, title, description, priority, position, done)
+         VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${COLUMNS}`,
+        [listId, input.title, input.description ?? null, input.priority ?? 'media', input.position ?? 0, input.done ?? false],
       );
       return toCard(rows[0]!);
     },
 
     async update(id: number, input: CardInput): Promise<Card | null> {
       const { rows } = await pool.query<CardRow>(
-        `UPDATE cards SET title = $2, done = $3 WHERE id = $1 RETURNING ${COLUMNS}`,
-        [id, input.title, input.done],
+        `UPDATE cards
+         SET title = $2, description = $3, priority = $4, position = $5, done = $6,
+             list_id = COALESCE($7, list_id)
+         WHERE id = $1 RETURNING ${COLUMNS}`,
+        [id, input.title, input.description ?? null, input.priority ?? 'media', input.position ?? 0, input.done ?? false, input.listId ?? null],
       );
       const row = rows[0];
       return row ? toCard(row) : null;
