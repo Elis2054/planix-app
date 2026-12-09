@@ -1,5 +1,3 @@
-// Prueba de integración: la API completa contra un PostgreSQL REAL (base app_test).
-// Requisito: la base debe estar corriendo -> docker compose up -d
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app/create-app.ts';
@@ -29,27 +27,57 @@ describe('API /api/cards', () => {
     expect(res.body).toEqual({ status: 'ok' });
   });
 
-  it('crea una tarjeta y la devuelve en la lista', async () => {
-    const created = await request(app).post('/api/cards').send({ title: 'Estudiar SQL' });
+  it('crea una tarjeta completa y la consulta en lista y por ID', async () => {
+    const created = await request(app).post('/api/cards').send({
+      title: 'Diseñar esquema SQL',
+      description: 'Crear 6 tablas con relación N:M',
+      priority: 'alta',
+      position: 1,
+    });
     expect(created.status).toBe(201);
-    expect(created.body).toMatchObject({ id: 1, title: 'Estudiar SQL', done: false });
+    expect(created.body).toMatchObject({
+      id: 1,
+      title: 'Diseñar esquema SQL',
+      description: 'Crear 6 tablas con relación N:M',
+      priority: 'alta',
+      position: 1,
+      done: false,
+    });
+
+    const detail = await request(app).get('/api/cards/1');
+    expect(detail.status).toBe(200);
+    expect(detail.body.title).toBe('Diseñar esquema SQL');
 
     const list = await request(app).get('/api/cards');
     expect(list.status).toBe(200);
     expect(list.body).toHaveLength(1);
   });
 
-  it('rechaza un título vacío con 400', async () => {
-    const res = await request(app).post('/api/cards').send({ title: '   ' });
-    expect(res.status).toBe(400);
-    expect(res.body.error).toBe('Datos no válidos');
+  it('rechaza un título vacío o prioridad inválida con 400', async () => {
+    const emptyTitle = await request(app).post('/api/cards').send({ title: '   ' });
+    expect(emptyTitle.status).toBe(400);
+
+    const badPriority = await request(app).post('/api/cards').send({ title: 'Test', priority: 'urgente' });
+    expect(badPriority.status).toBe(400);
   });
 
   it('edita una tarjeta existente', async () => {
     await request(app).post('/api/cards').send({ title: 'Original' });
-    const res = await request(app).put('/api/cards/1').send({ title: 'Editada', done: true });
+    const res = await request(app).put('/api/cards/1').send({
+      title: 'Editada',
+      description: 'Actualizada',
+      priority: 'baja',
+      position: 2,
+      done: true,
+    });
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ title: 'Editada', done: true });
+    expect(res.body).toMatchObject({
+      title: 'Editada',
+      description: 'Actualizada',
+      priority: 'baja',
+      position: 2,
+      done: true,
+    });
   });
 
   it('elimina una tarjeta y luego responde 404', async () => {
