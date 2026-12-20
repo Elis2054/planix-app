@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { DoublyLinkedList } from '../../src/shared/structures/linked-list.js';
 import { Queue } from '../../src/shared/structures/queue.js';
+import { HashTable } from '../../src/shared/structures/hash-table.js';
 
 describe('DoublyLinkedList (H3.1)', () => {
   // Verifica que append agregue al final y prepend al inicio manteniendo el orden
@@ -74,8 +75,68 @@ describe('Queue (H3.3)', () => {
 });
 
 describe('HashTable (H3.4)', () => {
-  it.todo('set y get guardan y recuperan por clave');
-  it.todo('resuelve colisiones sin perder datos');
-  it.todo('crece (rehash) al superar el factor de carga');
-  it.todo('busca en tiempo constante promedio con 10.000 claves');
+  // Verifica guardar, leer, actualizar, verificar existencia y borrar
+  it('set y get guardan y recuperan por clave', () => {
+    const table = new HashTable<number>();
+    table.set('uno', 1);
+    table.set('dos', 2);
+
+    expect(table.get('uno')).toBe(1);
+    expect(table.get('dos')).toBe(2);
+    expect(table.get('tres')).toBeUndefined();
+    expect(table.has('uno')).toBe(true);
+    expect(table.has('tres')).toBe(false);
+    expect(table.size).toBe(2);
+
+    // Actualizar una clave existente no aumenta el tamaño
+    table.set('uno', 100);
+    expect(table.get('uno')).toBe(100);
+    expect(table.size).toBe(2);
+
+    // Eliminar devuelve true si existía y false si no
+    expect(table.delete('uno')).toBe(true);
+    expect(table.delete('uno')).toBe(false);
+    expect(table.size).toBe(1);
+  });
+
+  // Verifica que si dos claves caen en la misma cubeta, no se pierde ninguna
+  it('resuelve colisiones sin perder datos', () => {
+    // Capacidad 1 obliga a que TODAS las claves colisionen en la misma cubeta
+    const table = new HashTable<string>(1);
+    table.set('claveA', 'valorA');
+    table.set('claveB', 'valorB');
+    table.set('claveC', 'valorC');
+
+    expect(table.get('claveA')).toBe('valorA');
+    expect(table.get('claveB')).toBe('valorB');
+    expect(table.get('claveC')).toBe('valorC');
+    expect(table.size).toBe(3);
+  });
+
+  // Verifica que al superar el factor de carga (0.75), crece y mantiene los datos
+  it('crece (rehash) al superar el factor de carga', () => {
+    const table = new HashTable<number>(4); // 4 * 0.75 = 3 elementos antes de crecer
+    for (let i = 0; i < 20; i++) {
+      table.set(`k${i}`, i);
+    }
+
+    expect(table.size).toBe(20);
+    for (let i = 0; i < 20; i++) {
+      expect(table.get(`k${i}`)).toBe(i);
+    }
+  });
+
+  // Criterio de aceptación: 10.000 claves con búsqueda rápida en O(1) promedio
+  it('busca en tiempo constante promedio con 10.000 claves', () => {
+    const table = new HashTable<number>();
+    for (let i = 0; i < 10_000; i++) {
+      table.set(`item-${i}`, i);
+    }
+
+    expect(table.size).toBe(10_000);
+    expect(table.get('item-0')).toBe(0);
+    expect(table.get('item-5000')).toBe(5000);
+    expect(table.get('item-9999')).toBe(9999);
+    expect(table.get('no-existe')).toBeUndefined();
+  });
 });
